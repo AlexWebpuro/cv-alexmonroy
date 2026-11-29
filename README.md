@@ -47,3 +47,33 @@ Para usar imágenes propias en vez de descargarlas, guárdalas como `assets/img/
 
 - `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`
 - `FTP_SERVER_DIR` (opcional): carpeta destino en el servidor; termina en `/`. Por defecto es `./`.
+
+## Analítica
+
+La medición se activa sola cuando existen estas **Variables** del repo (*Settings → Secrets and variables → Actions → Variables*):
+
+| Variable | Ejemplo | Herramienta |
+|---|---|---|
+| `GA_MEASUREMENT_ID` | `G-XXXXXXXXXX` | Google Analytics 4 (propiedad "CV Alexander Monroy") |
+| `CLARITY_ID` | `abcd1234ef` | Microsoft Clarity (mapas de calor y grabaciones) |
+
+Si no están definidas, la página no carga ningún script de medición.
+
+### Eventos que se envían a GA4
+
+| Evento | Cuándo | Parámetros |
+|---|---|---|
+| `whatsapp_click` | Clic en cualquier botón de WhatsApp | `position` (hero, cta, float) |
+| `pdf_download` | Descarga del PDF | `position` (nav, cta) |
+| `email_click` | Clic en el correo | `position` |
+| `project_click` | Clic en la captura de un proyecto | `label` (nombre del proyecto) |
+| `all_projects_click` | Clic en "Ver todos mis proyectos" | `position` |
+| `profile_click` | Clic en LinkedIn o GitHub | `label` |
+| `language_switch` | Cambio de idioma | — |
+| `video_start` / `video_*` | Reproducción del video (YouTube lo mide la medición mejorada de GA4) | — |
+
+Todos los eventos llevan `cv_language` (es/en). Marca como **eventos clave** `whatsapp_click`, `pdf_download` y `email_click`.
+
+El enlace a cv.alexmonroy.com dentro del PDF lleva `utm_source=cv_pdf`, así sabes cuántas visitas llegan desde el PDF.
+Cuando apliques a una vacante, comparte el enlace con UTM, por ejemplo:
+`https://cv.alexmonroy.com/en/?utm_source=linkedin&utm_medium=application&utm_campaign=empresa-x`

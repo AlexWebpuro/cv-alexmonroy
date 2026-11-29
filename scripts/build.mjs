@@ -8,6 +8,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const dist = path.join(root, 'dist');
 const cv = JSON.parse(await readFile(path.join(root, 'content/cv.json'), 'utf8'));
+const GA = (process.env.GA_MEASUREMENT_ID || '').trim();
+const CLARITY = (process.env.CLARITY_ID || '').trim();
 const pdfName = (lang) => `Alexander-Monroy-CV-${lang.toUpperCase()}.pdf`;
 
 const esc = (s = '') => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -40,6 +42,26 @@ for (const p of cv.projects) {
   }
 }
 
+// Medición: GA4 y Microsoft Clarity solo se incluyen si hay IDs (variables del repo).
+function analyticsHead(lang) {
+  let h = '';
+  if (GA && /^G-[A-Z0-9]+$/.test(GA)) h += `
+<script async src="https://www.googletagmanager.com/gtag/js?id=${GA}"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${GA}',{cv_language:'${lang}'});</script>`;
+  if (CLARITY && /^[a-z0-9]+$/i.test(CLARITY)) h += `
+<script>(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","${CLARITY}");clarity("set","cv_language","${lang}");</script>`;
+  return h;
+}
+// Un solo script envía los clics marcados con data-ev a GA4 (y los etiqueta en Clarity).
+const trackScript = (lang) => `<script>{
+const lang=${JSON.stringify(lang)};
+document.addEventListener('click',e=>{const a=e.target.closest('[data-ev]');if(!a)return;
+const p={cv_language:lang,position:a.dataset.pos||'',label:a.dataset.label||'',link_url:a.href||''};
+if(window.gtag)gtag('event',a.dataset.ev,p);if(window.clarity)clarity('event',a.dataset.ev);});
+const v=document.querySelector('.frame video');if(v)v.addEventListener('play',()=>{if(window.gtag)gtag('event','video_start',{cv_language:lang});},{once:true});
+}</script>`;
+const ev = (name, pos = '', label = '') => ` data-ev="${name}"${pos ? ` data-pos="${pos}"` : ''}${label ? ` data-label="${esc(label)}"` : ''}`;
+
 // 2. Página web
 function web(lang) {
   const t = cv[lang], L = t.labels, c = cv.contact;
@@ -52,7 +74,7 @@ function web(lang) {
       <div><h2 id="vid">${esc(L.video)}</h2><p class="lead">${esc(L.videoText)}</p></div>
       <div class="win frame">${/\.(mp4|webm)$/i.test(vid)
         ? `<video controls preload="metadata" playsinline src="${esc(vid)}"></video>`
-        : `<iframe src="https://www.youtube-nocookie.com/embed/${esc(vid)}" title="${esc(L.video)}" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe>`}</div>
+        : `<iframe src="https://www.youtube-nocookie.com/embed/${esc(vid)}?enablejsapi=1" title="${esc(L.video)}" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe>`}</div>
     </div>
   </section>`;
   const jobs = t.experience.map((j) => `
@@ -65,7 +87,7 @@ function web(lang) {
       <div class="card"><h3>${esc(h)}</h3><div class="tags">${list.map((s) => `<span class="tag${i === 2 ? ' alt' : ''}">${esc(s)}</span>`).join('')}</div></div>`).join('');
   const projects = cv.projects.map((p) => `
       <article class="card proj${p.featured ? ' feat' : ''}">
-        <a class="shot" href="${esc(p.url)}" aria-label="${esc(L.view)}: ${esc(p.name)}">
+        <a class="shot" href="${esc(p.url)}"${ev('project_click', 'grid', p.name)} aria-label="${esc(L.view)}: ${esc(p.name)}">
           <span class="tb"><i></i><i></i><i></i><span class="mono">${esc(bare(p.url))}</span></span>
           ${p.src
             ? `<img src="${esc(p.src)}" alt="${esc(p.name)}" width="1024" height="576" loading="lazy" decoding="async">`
@@ -102,14 +124,15 @@ function web(lang) {
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css">
+${analyticsHead(lang)}
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
 </head>
 <body>
 <nav class="wrap bar" aria-label="CV">
   <a class="logo" href="${lang === 'es' ? '/' : '/en/'}">Alex Monroy</a>
   <div class="bar-r">
-    <a class="lang" href="${L.otherLangHref}" hreflang="${lang === 'es' ? 'en' : 'es'}">${esc(L.otherLang)}</a>
-    <a class="btn" href="/${pdfName(lang)}" download>${esc(L.download)}</a>
+    <a class="lang" href="${L.otherLangHref}"${ev('language_switch', 'nav')} hreflang="${lang === 'es' ? 'en' : 'es'}">${esc(L.otherLang)}</a>
+    <a class="btn" href="/${pdfName(lang)}" download${ev('pdf_download', 'nav')}>${esc(L.download)}</a>
   </div>
 </nav>
 
@@ -120,11 +143,11 @@ function web(lang) {
     <p class="sub">${esc(t.subtitle)} · ${esc(t.location)}</p>
     <p class="lead">${esc(t.summary)}</p>
     <ul class="contact">
-      <li><a class="cta" href="mailto:${esc(c.email)}">${esc(c.email)}</a></li>
-      <li><a class="wa" href="${esc(wa)}">WhatsApp ${esc(c.phone)}</a></li>
-      <li><a href="${esc(c.linkedin)}">LinkedIn</a></li>
-      <li><a href="${esc(c.github)}">GitHub</a></li>
-      <li><a href="${esc(c.portfolio)}">${lang === 'es' ? 'Portafolio' : 'Portfolio'}</a></li>
+      <li><a class="cta" href="mailto:${esc(c.email)}"${ev('email_click', 'hero')}>${esc(c.email)}</a></li>
+      <li><a class="wa" href="${esc(wa)}"${ev('whatsapp_click', 'hero')}>WhatsApp ${esc(c.phone)}</a></li>
+      <li><a href="${esc(c.linkedin)}"${ev('profile_click', 'hero', 'linkedin')}>LinkedIn</a></li>
+      <li><a href="${esc(c.github)}"${ev('profile_click', 'hero', 'github')}>GitHub</a></li>
+      <li><a href="${esc(c.portfolio)}"${ev('all_projects_click', 'hero')}>${lang === 'es' ? 'Portafolio' : 'Portfolio'}</a></li>
     </ul>
   </div>
   <div class="win" aria-hidden="true">
@@ -155,7 +178,7 @@ function web(lang) {
       <h2 id="proj">${esc(L.projects)}</h2>
       <div class="projects">${projects}
       </div>
-      <p class="more"><a class="btn" href="${esc(c.portfolio)}">${esc(L.allProjects)} →</a></p>
+      <p class="more"><a class="btn" href="${esc(c.portfolio)}"${ev('all_projects_click', 'projects')}>${esc(L.allProjects)} →</a></p>
     </div>
   </section>
 
@@ -163,18 +186,19 @@ function web(lang) {
     <div class="wrap cta-in">
       <div><p class="cta-t">${esc(L.ctaTitle)}</p><p class="cta-s">${esc(L.ctaText)}</p></div>
       <div class="bar-r">
-        <a class="btn wa-btn" href="${esc(wa)}">${esc(L.whatsapp)}</a>
-        <a class="btn light" href="${esc(c.portfolio)}">${esc(L.allProjects)} →</a>
-        <a class="btn ghost" href="mailto:${esc(c.email)}">${esc(c.email)}</a>
-        <a class="btn ghost" href="/${pdfName(lang)}" download>${esc(L.download)}</a>
+        <a class="btn wa-btn" href="${esc(wa)}"${ev('whatsapp_click', 'cta')}>${esc(L.whatsapp)}</a>
+        <a class="btn light" href="${esc(c.portfolio)}"${ev('all_projects_click', 'cta')}>${esc(L.allProjects)} →</a>
+        <a class="btn ghost" href="mailto:${esc(c.email)}"${ev('email_click', 'cta')}>${esc(c.email)}</a>
+        <a class="btn ghost" href="/${pdfName(lang)}" download${ev('pdf_download', 'cta')}>${esc(L.download)}</a>
       </div>
     </div>
   </section>
 </main>
 
-<a class="wa-float" href="${esc(wa)}" aria-label="${esc(L.whatsapp)}"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 15l-1.4 5 5.2-1.4A9.9 9.9 0 1 0 12.04 2Zm5.8 14c-.25.7-1.45 1.33-2 1.4-.53.08-1.2.11-1.93-.12-.45-.14-1.02-.33-1.75-.65-3.07-1.33-5.08-4.42-5.23-4.63-.15-.2-1.25-1.66-1.25-3.17s.79-2.25 1.07-2.56c.28-.3.62-.38.82-.38h.6c.19 0 .45-.07.7.53.25.62.87 2.12.94 2.27.08.15.13.33.03.53-.1.2-.15.33-.3.5l-.45.53c-.15.15-.31.31-.13.61.18.3.79 1.3 1.7 2.11 1.17 1.04 2.15 1.36 2.46 1.51.3.15.48.13.66-.08.18-.2.76-.88.96-1.18.2-.3.4-.25.68-.15.28.1 1.77.83 2.08.99.3.15.5.22.58.35.07.12.07.73-.18 1.43Z"/></svg><span>${esc(L.whatsapp)}</span></a>
+<a class="wa-float" href="${esc(wa)}"${ev('whatsapp_click', 'float')} aria-label="${esc(L.whatsapp)}"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 15l-1.4 5 5.2-1.4A9.9 9.9 0 1 0 12.04 2Zm5.8 14c-.25.7-1.45 1.33-2 1.4-.53.08-1.2.11-1.93-.12-.45-.14-1.02-.33-1.75-.65-3.07-1.33-5.08-4.42-5.23-4.63-.15-.2-1.25-1.66-1.25-3.17s.79-2.25 1.07-2.56c.28-.3.62-.38.82-.38h.6c.19 0 .45-.07.7.53.25.62.87 2.12.94 2.27.08.15.13.33.03.53-.1.2-.15.33-.3.5l-.45.53c-.15.15-.31.31-.13.61.18.3.79 1.3 1.7 2.11 1.17 1.04 2.15 1.36 2.46 1.51.3.15.48.13.66-.08.18-.2.76-.88.96-1.18.2-.3.4-.25.68-.15.28.1 1.77.83 2.08.99.3.15.5.22.58.35.07.12.07.73-.18 1.43Z"/></svg><span>${esc(L.whatsapp)}</span></a>
 
 <footer><div class="wrap"><span>${esc(cv.name)} · ${esc(t.location)}</span><span>${esc(L.footer)}</span></div></footer>
+${trackScript(lang)}
 </body>
 </html>
 `;
@@ -200,7 +224,7 @@ a{color:#111;text-decoration:none}
 <h1>${esc(cv.name)}</h1>
 <p class="title">${esc(t.title)}</p>
 <p class="contact">${esc(t.location)}</p>
-<p class="contact">${esc(c.email)} | ${esc(c.phone)} | ${bare(c.linkedin)} | ${bare(c.github)} | ${bare(cv.site)}</p>
+<p class="contact">${esc(c.email)} | ${esc(c.phone)} | ${bare(c.linkedin)} | ${bare(c.github)} | <a href="${cv.site}/${lang === 'en' ? 'en/' : ''}?utm_source=cv_pdf&amp;utm_medium=pdf&amp;utm_campaign=cv_${lang}">${bare(cv.site)}</a></p>
 
 <h2>${esc(L.summary)}</h2>
 <p>${esc(t.summary)}</p>
