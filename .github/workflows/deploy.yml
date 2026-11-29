@@ -41,7 +41,14 @@ jobs:
 
       - name: Instalar Chromium para generar los PDF
         id: chromium
-        run: npx playwright install --with-deps chromium
+        run: |
+          CHROME="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium || true)"
+          if [ -n "$CHROME" ]; then
+            echo "::notice::Usando el navegador del runner: $CHROME"
+            echo "CHROME_PATH=$CHROME" >> "$GITHUB_ENV"
+          else
+            npx playwright install --with-deps chromium
+          fi
 
       - name: Construir sitio y PDF (ES/EN)
         id: build
