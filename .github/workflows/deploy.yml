@@ -53,9 +53,9 @@ jobs:
       - name: Construir sitio y PDF (ES/EN)
         id: build
         env:
-          GA_MEASUREMENT_ID: ${{ vars.GA_MEASUREMENT_ID }}
-          CLARITY_ID: ${{ vars.CLARITY_ID }}
-          GTM_ID: ${{ vars.GTM_ID }}
+          GA_MEASUREMENT_ID: ${{ vars.GA_MEASUREMENT_ID || secrets.GA_MEASUREMENT_ID }}
+          CLARITY_ID: ${{ vars.CLARITY_ID || secrets.CLARITY_ID }}
+          GTM_ID: ${{ vars.GTM_ID || secrets.GTM_ID }}
         run: npm run build
 
       - name: Guardar los PDF como artefacto
