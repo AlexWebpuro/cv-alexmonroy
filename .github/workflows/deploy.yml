@@ -13,20 +13,38 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
 
+      - name: Comprobar secrets de FTP
+        id: secrets
+        env:
+          S: ${{ secrets.FTP_SERVER }}
+          U: ${{ secrets.FTP_USERNAME }}
+          P: ${{ secrets.FTP_PASSWORD }}
+          D: ${{ secrets.FTP_SERVER_DIR }}
+        run: |
+          ok=1
+          [ -n "$S" ] || { echo "::error::Falta el secret FTP_SERVER"; ok=0; }
+          [ -n "$U" ] || { echo "::error::Falta el secret FTP_USERNAME"; ok=0; }
+          [ -n "$P" ] || { echo "::error::Falta el secret FTP_PASSWORD"; ok=0; }
+          [ -n "$D" ] && echo "::notice::FTP_SERVER_DIR definido" || echo "::notice::FTP_SERVER_DIR no definido, se usa ./"
+          [ "$ok" = 1 ]
+
       - name: Instalar dependencias
+        id: deps
         run: npm ci
 
       - name: Instalar Chromium para generar los PDF
+        id: chromium
         run: npx playwright install --with-deps chromium
 
       - name: Construir sitio y PDF (ES/EN)
+        id: build
         run: npm run build
 
       - name: Guardar los PDF como artefacto
@@ -36,6 +54,7 @@ jobs:
           path: dist/*.pdf
 
       - name: Subir por FTP
+        id: ftp
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.FTP_SERVER }}
@@ -43,3 +62,8 @@ jobs:
           password: ${{ secrets.FTP_PASSWORD }}
           server-dir: ${{ secrets.FTP_SERVER_DIR || './' }}
           local-dir: ./dist/
+
+      - name: Indicar qué paso falló
+        if: failure()
+        run: |
+          echo "::error::secrets=${{ steps.secrets.outcome }} deps=${{ steps.deps.outcome }} chromium=${{ steps.chromium.outcome }} build=${{ steps.build.outcome }} ftp=${{ steps.ftp.outcome }}"
