@@ -44,6 +44,17 @@ for (const p of cv.projects) {
 function web(lang) {
   const t = cv[lang], L = t.labels, c = cv.contact;
   const url = lang === 'es' ? `${cv.site}/` : `${cv.site}/en/`;
+  const wa = `https://wa.me/${c.phone.replace(/\D/g, '')}?text=${encodeURIComponent(L.whatsappText)}`;
+  const vid = (cv.video || {})[lang] || '';
+  const video = !vid ? '' : `
+  <section class="band tight" aria-labelledby="vid">
+    <div class="wrap video">
+      <div><h2 id="vid">${esc(L.video)}</h2><p class="lead">${esc(L.videoText)}</p></div>
+      <div class="win frame">${/\.(mp4|webm)$/i.test(vid)
+        ? `<video controls preload="metadata" playsinline src="${esc(vid)}"></video>`
+        : `<iframe src="https://www.youtube-nocookie.com/embed/${esc(vid)}" title="${esc(L.video)}" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe>`}</div>
+    </div>
+  </section>`;
   const jobs = t.experience.map((j) => `
       <article class="job">
         <h3>${esc(j.role)}</h3>
@@ -110,7 +121,7 @@ function web(lang) {
     <p class="lead">${esc(t.summary)}</p>
     <ul class="contact">
       <li><a class="cta" href="mailto:${esc(c.email)}">${esc(c.email)}</a></li>
-      <li><a href="https://wa.me/${c.phone.replace(/\D/g, '')}">${esc(c.phone)}</a></li>
+      <li><a class="wa" href="${esc(wa)}">WhatsApp ${esc(c.phone)}</a></li>
       <li><a href="${esc(c.linkedin)}">LinkedIn</a></li>
       <li><a href="${esc(c.github)}">GitHub</a></li>
       <li><a href="${esc(c.portfolio)}">${lang === 'es' ? 'Portafolio' : 'Portfolio'}</a></li>
@@ -125,7 +136,7 @@ function web(lang) {
   </div>
 </header>
 
-<main>
+<main>${video}
   <section class="band" aria-labelledby="exp">
     <div class="wrap grid2">
       <div>
@@ -144,19 +155,24 @@ function web(lang) {
       <h2 id="proj">${esc(L.projects)}</h2>
       <div class="projects">${projects}
       </div>
+      <p class="more"><a class="btn" href="${esc(c.portfolio)}">${esc(L.allProjects)} →</a></p>
     </div>
   </section>
 
   <section class="band cta-band">
     <div class="wrap cta-in">
-      <p>${lang === 'es' ? '¿Buscas un desarrollador WordPress para tu equipo?' : 'Looking for a WordPress developer for your team?'}</p>
+      <div><p class="cta-t">${esc(L.ctaTitle)}</p><p class="cta-s">${esc(L.ctaText)}</p></div>
       <div class="bar-r">
-        <a class="btn light" href="mailto:${esc(c.email)}">${esc(c.email)}</a>
+        <a class="btn wa-btn" href="${esc(wa)}">${esc(L.whatsapp)}</a>
+        <a class="btn light" href="${esc(c.portfolio)}">${esc(L.allProjects)} →</a>
+        <a class="btn ghost" href="mailto:${esc(c.email)}">${esc(c.email)}</a>
         <a class="btn ghost" href="/${pdfName(lang)}" download>${esc(L.download)}</a>
       </div>
     </div>
   </section>
 </main>
+
+<a class="wa-float" href="${esc(wa)}" aria-label="${esc(L.whatsapp)}"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 15l-1.4 5 5.2-1.4A9.9 9.9 0 1 0 12.04 2Zm5.8 14c-.25.7-1.45 1.33-2 1.4-.53.08-1.2.11-1.93-.12-.45-.14-1.02-.33-1.75-.65-3.07-1.33-5.08-4.42-5.23-4.63-.15-.2-1.25-1.66-1.25-3.17s.79-2.25 1.07-2.56c.28-.3.62-.38.82-.38h.6c.19 0 .45-.07.7.53.25.62.87 2.12.94 2.27.08.15.13.33.03.53-.1.2-.15.33-.3.5l-.45.53c-.15.15-.31.31-.13.61.18.3.79 1.3 1.7 2.11 1.17 1.04 2.15 1.36 2.46 1.51.3.15.48.13.66-.08.18-.2.76-.88.96-1.18.2-.3.4-.25.68-.15.28.1 1.77.83 2.08.99.3.15.5.22.58.35.07.12.07.73-.18 1.43Z"/></svg><span>${esc(L.whatsapp)}</span></a>
 
 <footer><div class="wrap"><span>${esc(cv.name)} · ${esc(t.location)}</span><span>${esc(L.footer)}</span></div></footer>
 </body>

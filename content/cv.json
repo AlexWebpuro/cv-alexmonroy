@@ -46,7 +46,14 @@
           "Bogotá, UTC−5"
         ]
       ],
-      "footer": "Este CV vive en GitHub y se actualiza con cada cambio."
+      "footer": "Este CV vive en GitHub y se actualiza con cada cambio.",
+      "whatsapp": "Escríbeme por WhatsApp",
+      "whatsappText": "Hola Alexander, vi tu CV en cv.alexmonroy.com y me gustaría agendar una entrevista contigo para una vacante de desarrollador WordPress. ¿Qué disponibilidad tienes?",
+      "allProjects": "Ver todos mis proyectos",
+      "ctaTitle": "¿Buscas un desarrollador WordPress para tu equipo?",
+      "ctaText": "Agenda una entrevista por WhatsApp o correo, o sigue explorando mis casos en alexmonroy.com.",
+      "video": "Preséntate en 90 segundos",
+      "videoText": "Mi experiencia, cómo trabajo y qué busco, contado por mí."
     },
     "experience": [
       {
@@ -182,7 +189,14 @@
           "Bogotá, UTC−5"
         ]
       ],
-      "footer": "This CV lives on GitHub and updates with every change."
+      "footer": "This CV lives on GitHub and updates with every change.",
+      "whatsapp": "Message me on WhatsApp",
+      "whatsappText": "Hi Alexander, I saw your CV at cv.alexmonroy.com and I'd like to schedule an interview with you for a WordPress Developer role. When are you available?",
+      "allProjects": "See all my projects",
+      "ctaTitle": "Looking for a WordPress developer for your team?",
+      "ctaText": "Book an interview over WhatsApp or email, or keep exploring my case studies at alexmonroy.com.",
+      "video": "Meet me in 90 seconds",
+      "videoText": "My experience, how I work and what I'm looking for, in my own words."
     },
     "experience": [
       {
@@ -384,5 +398,10 @@
       "es": "Renovación de la presencia web del centro, entregada en seis semanas.",
       "en": "Refresh of the center's web presence, delivered in six weeks."
     }
-  ]
+  ],
+  "video": {
+    "_nota": "Pega aquí el ID de YouTube (ej. dQw4w9WgXcQ) o una ruta a un .mp4 dentro de assets/ (ej. /video/es.mp4). Vacío = la sección no se muestra.",
+    "es": "",
+    "en": ""
+  }
 }
