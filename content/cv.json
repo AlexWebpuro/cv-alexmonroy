@@ -403,5 +403,11 @@
     "_nota": "Pega aquí el ID de YouTube (ej. dQw4w9WgXcQ) o una ruta a un .mp4 dentro de assets/ (ej. /video/es.mp4). Vacío = la sección no se muestra.",
     "es": "",
     "en": ""
+  },
+  "analytics": {
+    "_nota": "IDs públicos de medición. ga4: ID de medición de GA4 (G-XXXX). gtm: contenedor de Tag Manager (GTM-XXXX), opcional. clarity: ID del proyecto de Microsoft Clarity.",
+    "ga4": "",
+    "gtm": "",
+    "clarity": "zlfntssacm"
   }
 }

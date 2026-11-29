@@ -50,14 +50,17 @@ Para usar imágenes propias en vez de descargarlas, guárdalas como `assets/img/
 
 ## Analítica
 
-La medición se activa sola cuando existen estas **Variables** del repo (*Settings → Secrets and variables → Actions → Variables*):
+Los IDs van en `content/cv.json` → `analytics` (son públicos: quedan visibles en el HTML de la página).
+Si prefieres, una Variable del repo con el mismo propósito tiene prioridad sobre el JSON.
 
-| Variable | Ejemplo | Herramienta |
-|---|---|---|
-| `GA_MEASUREMENT_ID` | `G-XXXXXXXXXX` | Google Analytics 4 (propiedad "CV Alexander Monroy") |
-| `CLARITY_ID` | `abcd1234ef` | Microsoft Clarity (mapas de calor y grabaciones) |
+| Campo en `analytics` | Variable del repo | Ejemplo | Herramienta |
+|---|---|---|---|
+| `ga4` | `GA_MEASUREMENT_ID` | `G-XXXXXXXXXX` | Google Analytics 4 (propiedad "CV Alexander Monroy"). Opción recomendada |
+| `gtm` | `GTM_ID` | `GTM-XXXXXXX` | Google Tag Manager (opcional; los eventos llegan como `dataLayer.push({event: ...})`) |
+| `clarity` | `CLARITY_ID` | `zlfntssacm` | Microsoft Clarity (mapas de calor y grabaciones) |
 
-Si no están definidas, la página no carga ningún script de medición.
+Si un campo está vacío, la página no carga ese script.
+Usa **GA4 o GTM, no los dos con GA4 adentro**, para no contar dos veces cada visita.
 
 ### Eventos que se envían a GA4
 

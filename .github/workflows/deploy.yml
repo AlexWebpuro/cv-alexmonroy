@@ -55,6 +55,7 @@ jobs:
         env:
           GA_MEASUREMENT_ID: ${{ vars.GA_MEASUREMENT_ID }}
           CLARITY_ID: ${{ vars.CLARITY_ID }}
+          GTM_ID: ${{ vars.GTM_ID }}
         run: npm run build
 
       - name: Guardar los PDF como artefacto

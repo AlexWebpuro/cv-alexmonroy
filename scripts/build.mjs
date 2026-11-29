@@ -8,9 +8,12 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const dist = path.join(root, 'dist');
 const cv = JSON.parse(await readFile(path.join(root, 'content/cv.json'), 'utf8'));
-const GA = (process.env.GA_MEASUREMENT_ID || '').trim();
-const CLARITY = (process.env.CLARITY_ID || '').trim();
 const pdfName = (lang) => `Alexander-Monroy-CV-${lang.toUpperCase()}.pdf`;
+const an = cv.analytics || {};
+const GA = (process.env.GA_MEASUREMENT_ID || an.ga4 || '').trim();
+const GTM = (process.env.GTM_ID || an.gtm || '').trim();
+const CLARITY = (process.env.CLARITY_ID || an.clarity || '').trim();
+console.log(`  Medición: GA4=${GA || '—'} GTM=${GTM || '—'} Clarity=${CLARITY || '—'}`);
 
 const esc = (s = '') => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const slug = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -45,6 +48,8 @@ for (const p of cv.projects) {
 // Medición: GA4 y Microsoft Clarity solo se incluyen si hay IDs (variables del repo).
 function analyticsHead(lang) {
   let h = '';
+  if (GTM && /^GTM-[A-Z0-9]+$/.test(GTM)) h += `
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js',cv_language:'${lang}'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s);j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${GTM}');</script>`;
   if (GA && /^G-[A-Z0-9]+$/.test(GA)) h += `
 <script async src="https://www.googletagmanager.com/gtag/js?id=${GA}"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${GA}',{cv_language:'${lang}'});</script>`;
@@ -57,8 +62,8 @@ const trackScript = (lang) => `<script>{
 const lang=${JSON.stringify(lang)};
 document.addEventListener('click',e=>{const a=e.target.closest('[data-ev]');if(!a)return;
 const p={cv_language:lang,position:a.dataset.pos||'',label:a.dataset.label||'',link_url:a.href||''};
-if(window.gtag)gtag('event',a.dataset.ev,p);if(window.clarity)clarity('event',a.dataset.ev);});
-const v=document.querySelector('.frame video');if(v)v.addEventListener('play',()=>{if(window.gtag)gtag('event','video_start',{cv_language:lang});},{once:true});
+if(window.gtag)gtag('event',a.dataset.ev,p);else(window.dataLayer=window.dataLayer||[]).push(Object.assign({event:a.dataset.ev},p));if(window.clarity)clarity('event',a.dataset.ev);});
+const v=document.querySelector('.frame video');if(v)v.addEventListener('play',()=>{if(window.gtag)gtag('event','video_start',{cv_language:lang});else(window.dataLayer=window.dataLayer||[]).push({event:'video_start',cv_language:lang});},{once:true});
 }</script>`;
 const ev = (name, pos = '', label = '') => ` data-ev="${name}"${pos ? ` data-pos="${pos}"` : ''}${label ? ` data-label="${esc(label)}"` : ''}`;
 
