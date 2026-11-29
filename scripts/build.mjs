@@ -14,6 +14,7 @@ const GA = (process.env.GA_MEASUREMENT_ID || an.ga4 || '').trim();
 const GTM = (process.env.GTM_ID || an.gtm || '').trim();
 const CLARITY = (process.env.CLARITY_ID || an.clarity || '').trim();
 console.log(`${process.env.GITHUB_ACTIONS ? '::notice::' : '  '}Medición: GA4=${GA || '—'} GTM=${GTM || '—'} Clarity=${CLARITY || '—'}`);
+console.log(`${process.env.GITHUB_ACTIONS ? '::notice::' : '  '}Formato válido: GA4=${/^G-[A-Z0-9]+$/.test(GA) ? 'sí' : 'no'} GTM=${/^GTM-[A-Z0-9]+$/.test(GTM) ? 'sí' : 'no'} Clarity=${/^[a-z0-9]+$/i.test(CLARITY) ? 'sí' : 'no'}`);
 
 const esc = (s = '') => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const slug = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
