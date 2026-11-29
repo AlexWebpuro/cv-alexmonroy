@@ -1,0 +1,388 @@
+{
+  "name": "Alexander Monroy Morera",
+  "site": "https://cv.alexmonroy.com",
+  "contact": {
+    "email": "me@alexmonroy.com",
+    "phone": "+57 319 517 5949",
+    "linkedin": "https://www.linkedin.com/in/alexmonroy/",
+    "github": "https://github.com/AlexWebpuro",
+    "portfolio": "https://alexmonroy.com/proyectos/",
+    "website": "https://alexmonroy.com"
+  },
+  "es": {
+    "lang": "es",
+    "title": "Desarrollador WordPress y E-commerce",
+    "subtitle": "WordPress · WooCommerce · Shopify · PHP",
+    "location": "Bogotá, Colombia · Disponible para trabajo remoto",
+    "summary": "Desarrollador web con experiencia desde 2019 creando sitios, tiendas online y automatizaciones para empresas de Colombia y Estados Unidos. Desarrollo temas y plugins de WordPress a medida en PHP, implemento tiendas en WooCommerce y Shopify y trabajo con constructores visuales como Elementor cuando el proyecto lo pide. Cuido el rendimiento, el SEO técnico y la medición de cada sitio. Busco un rol remoto como desarrollador WordPress en un equipo de producto o agencia.",
+    "labels": {
+      "summary": "Perfil profesional",
+      "experience": "Experiencia profesional",
+      "projects": "Proyectos destacados",
+      "skills": "Habilidades técnicas",
+      "languages": "Idiomas",
+      "education": "Educación",
+      "contact": "Contacto",
+      "download": "Descargar CV en PDF",
+      "otherLang": "English",
+      "otherLangHref": "/en/",
+      "view": "Ver proyecto",
+      "present": "Presente",
+      "stats": [
+        [
+          "2019",
+          "desarrollando en WordPress"
+        ],
+        [
+          "8",
+          "proyectos en el portafolio"
+        ],
+        [
+          "CO · US",
+          "clientes en dos países"
+        ],
+        [
+          "Remoto",
+          "Bogotá, UTC−5"
+        ]
+      ],
+      "footer": "Este CV vive en GitHub y se actualiza con cada cambio."
+    },
+    "experience": [
+      {
+        "role": "Desarrollador WordPress y E-commerce (freelance)",
+        "company": "Independiente · alexmonroy.com",
+        "dates": "2019 – Presente",
+        "place": "Remoto",
+        "bullets": [
+          "Diseño y desarrollo de sitios corporativos, landing pages y tiendas online en WordPress, WooCommerce y Shopify para empresas de Colombia y Estados Unidos.",
+          "Desarrollo de temas de bloques (FSE) y plugins de WordPress a medida en PHP: tipos de contenido personalizados, formularios multipaso con la API REST de WordPress y protección con reCAPTCHA.",
+          "Optimización de rendimiento (Core Web Vitals) y SEO técnico con Rank Math, Google Site Kit, Google Analytics 4, Google Tag Manager y Microsoft Clarity.",
+          "Automatización de captación y seguimiento de clientes con n8n y WhatsApp.",
+          "Administración de hosting, servidores Linux, Cloudflare y despliegues en Netlify."
+        ]
+      },
+      {
+        "role": "Desarrollador web",
+        "company": "Juzto",
+        "dates": "",
+        "place": "Startup de tecnología",
+        "bullets": [
+          "Desarrollo y mantenimiento web dentro de un equipo de producto."
+        ]
+      },
+      {
+        "role": "Desarrollador web",
+        "company": "Appril Labs",
+        "dates": "",
+        "place": "Startup de tecnología",
+        "bullets": [
+          "Desarrollo de plataformas, aplicaciones y sitios web en producción."
+        ]
+      }
+    ],
+    "skills": [
+      [
+        "WordPress y E-commerce",
+        [
+          "WordPress",
+          "WooCommerce",
+          "Shopify",
+          "Desarrollo de temas",
+          "Desarrollo de plugins",
+          "Block themes / FSE",
+          "Gutenberg",
+          "Custom Post Types",
+          "WordPress REST API",
+          "WordPress Multisite",
+          "Elementor",
+          "Pasarelas de pago"
+        ]
+      ],
+      [
+        "Desarrollo",
+        [
+          "PHP",
+          "JavaScript",
+          "React",
+          "Laravel",
+          "MySQL",
+          "HTML5",
+          "CSS3",
+          "Git",
+          "GitHub"
+        ]
+      ],
+      [
+        "Rendimiento, SEO y operación",
+        [
+          "Core Web Vitals",
+          "SEO técnico",
+          "Rank Math",
+          "Google Analytics 4",
+          "Google Tag Manager",
+          "n8n",
+          "Linux",
+          "Cloudflare",
+          "Netlify"
+        ]
+      ]
+    ],
+    "languages": [
+      [
+        "Español",
+        "Nativo"
+      ],
+      [
+        "Inglés",
+        "Básico (A2), en mejora continua"
+      ]
+    ],
+    "education": [
+      [
+        "Platzi",
+        "Formación continua en desarrollo web"
+      ]
+    ]
+  },
+  "en": {
+    "lang": "en",
+    "title": "WordPress & E-commerce Developer",
+    "subtitle": "WordPress · WooCommerce · Shopify · PHP",
+    "location": "Bogotá, Colombia · Open to remote work",
+    "summary": "Web developer building websites, online stores and automations since 2019 for companies in Colombia and the United States. I build custom WordPress themes and plugins in PHP, set up WooCommerce and Shopify stores, and use visual builders such as Elementor when the project calls for it. I take care of performance, technical SEO and analytics on every site. Looking for a remote WordPress Developer role on a product team or agency.",
+    "labels": {
+      "summary": "Professional Summary",
+      "experience": "Work Experience",
+      "projects": "Selected Projects",
+      "skills": "Technical Skills",
+      "languages": "Languages",
+      "education": "Education",
+      "contact": "Contact",
+      "download": "Download CV (PDF)",
+      "otherLang": "Español",
+      "otherLangHref": "/",
+      "view": "View project",
+      "present": "Present",
+      "stats": [
+        [
+          "2019",
+          "building with WordPress"
+        ],
+        [
+          "8",
+          "portfolio projects"
+        ],
+        [
+          "CO · US",
+          "clients in two countries"
+        ],
+        [
+          "Remote",
+          "Bogotá, UTC−5"
+        ]
+      ],
+      "footer": "This CV lives on GitHub and updates with every change."
+    },
+    "experience": [
+      {
+        "role": "WordPress & E-commerce Developer (Freelance)",
+        "company": "Self-employed · alexmonroy.com",
+        "dates": "2019 – Present",
+        "place": "Remote",
+        "bullets": [
+          "Design and development of corporate websites, landing pages and online stores on WordPress, WooCommerce and Shopify for companies in Colombia and the United States.",
+          "Custom WordPress block themes (FSE) and plugins in PHP: custom post types, multi-step forms on the WordPress REST API and reCAPTCHA protection.",
+          "Performance optimization (Core Web Vitals) and technical SEO with Rank Math, Google Site Kit, Google Analytics 4, Google Tag Manager and Microsoft Clarity.",
+          "Lead capture and follow-up automation with n8n and WhatsApp.",
+          "Hosting, Linux server, Cloudflare and Netlify deployment management."
+        ]
+      },
+      {
+        "role": "Web Developer",
+        "company": "Juzto",
+        "dates": "",
+        "place": "Tech startup",
+        "bullets": [
+          "Web development and maintenance on a product team."
+        ]
+      },
+      {
+        "role": "Web Developer",
+        "company": "Appril Labs",
+        "dates": "",
+        "place": "Tech startup",
+        "bullets": [
+          "Development of platforms, applications and websites in production."
+        ]
+      }
+    ],
+    "skills": [
+      [
+        "WordPress & E-commerce",
+        [
+          "WordPress",
+          "WooCommerce",
+          "Shopify",
+          "Theme development",
+          "Plugin development",
+          "Block themes / FSE",
+          "Gutenberg",
+          "Custom Post Types",
+          "WordPress REST API",
+          "WordPress Multisite",
+          "Elementor",
+          "Payment gateways"
+        ]
+      ],
+      [
+        "Development",
+        [
+          "PHP",
+          "JavaScript",
+          "React",
+          "Laravel",
+          "MySQL",
+          "HTML5",
+          "CSS3",
+          "Git",
+          "GitHub"
+        ]
+      ],
+      [
+        "Performance, SEO & operations",
+        [
+          "Core Web Vitals",
+          "Technical SEO",
+          "Rank Math",
+          "Google Analytics 4",
+          "Google Tag Manager",
+          "n8n",
+          "Linux",
+          "Cloudflare",
+          "Netlify"
+        ]
+      ]
+    ],
+    "languages": [
+      [
+        "Spanish",
+        "Native"
+      ],
+      [
+        "English",
+        "Elementary (A2), actively improving"
+      ]
+    ],
+    "education": [
+      [
+        "Platzi",
+        "Ongoing web development training"
+      ]
+    ]
+  },
+  "projects": [
+    {
+      "name": "alexmonroy.com",
+      "year": "2026",
+      "url": "https://alexmonroy.com/",
+      "image": "",
+      "featured": true,
+      "tags": [
+        "Block theme",
+        "Custom plugins",
+        "WP REST API",
+        "PHP",
+        "JavaScript"
+      ],
+      "es": "Mi sitio profesional, construido desde cero como tema de bloques de WordPress con modo claro y oscuro. Incluye dos plugins propios: un portafolio con tipo de contenido personalizado y filtros, y un formulario de cotización en tres pasos que guarda los leads vía API REST, con selector de país para WhatsApp y reCAPTCHA.",
+      "en": "My professional site, built from scratch as a WordPress block theme with light and dark modes. It ships two custom plugins: a portfolio with a custom post type and filters, and a three-step quote form that stores leads through the REST API, with a country picker for WhatsApp and reCAPTCHA."
+    },
+    {
+      "name": "Wuuff Puppy",
+      "year": "2026",
+      "url": "https://wuuffpuppy.co/",
+      "image": "https://alexmonroy.com/wp-content/uploads/2026/11/wuuffpuppy.co_-1-1024x576.webp",
+      "tags": [
+        "JavaScript",
+        "3D",
+        "E-commerce",
+        "Netlify"
+      ],
+      "es": "Tienda online de collares personalizados para mascotas, con vista previa en 3D del producto con el nombre de la mascota.",
+      "en": "Online store for personalized pet collars, with a 3D preview of the product showing the pet's name."
+    },
+    {
+      "name": "Somos Energía Renovable",
+      "year": "2021",
+      "url": "https://somosenergiarenovable.com/",
+      "image": "https://alexmonroy.com/wp-content/uploads/2026/11/somosenergiarenovable.com_-1024x576.webp",
+      "tags": [
+        "WordPress",
+        "SEO",
+        "Google Tag Manager"
+      ],
+      "es": "Sitio de captación para una empresa de energía renovable: más de 500 leads desde la web, con SEO, perfil de Google Business, medición con Tag Manager y botón de WhatsApp.",
+      "en": "Lead generation site for a renewable energy company: more than 500 leads from the website, with SEO, a Google Business profile, Tag Manager tracking and a WhatsApp button."
+    },
+    {
+      "name": "Wake Up Brain",
+      "year": "2024",
+      "url": "https://wakeupbrain.com",
+      "image": "https://alexmonroy.com/wp-content/uploads/2026/11/academy.wakeupbrain.com_-1024x576.webp",
+      "tags": [
+        "WordPress",
+        "Elementor",
+        "Multilingual"
+      ],
+      "es": "Rediseño bilingüe (español e inglés) del sitio oficial de un juego, enfocado en la ruta del usuario y la captación de leads. El cliente edita su contenido sin depender de un desarrollador.",
+      "en": "Bilingual (Spanish and English) redesign of a game's official website, focused on the user journey and lead capture. The client edits content without needing a developer."
+    },
+    {
+      "name": "Hi, el Hub Digital de ISA",
+      "year": "",
+      "url": "https://alexmonroy.com/proyectos/hi-el-hub-digital-de-isa/",
+      "image": "https://alexmonroy.com/wp-content/uploads/2026/11/hi-hubisa.com_-1024x576.webp",
+      "tags": [
+        "WordPress",
+        "Corporate portal"
+      ],
+      "es": "Portal informativo para empleados y proveedores, con plantillas alineadas a la identidad de marca y contenido administrable por el cliente.",
+      "en": "Information portal for employees and suppliers, with brand-aligned templates and content the client manages."
+    },
+    {
+      "name": "Latinpyme",
+      "year": "2024",
+      "url": "http://latinpyme.com",
+      "image": "https://alexmonroy.com/wp-content/uploads/2026/11/latinpyme.com_-1024x576.webp",
+      "tags": [
+        "WordPress"
+      ],
+      "es": "Sitio en WordPress desarrollado en cinco semanas.",
+      "en": "WordPress website delivered in five weeks."
+    },
+    {
+      "name": "Bluetree Homebuyers",
+      "year": "",
+      "url": "https://alexmonroy.com/proyectos/bluetree-homebuyers/",
+      "image": "https://alexmonroy.com/wp-content/uploads/2026/11/bluetreehomebuyers.com_-1024x576.webp",
+      "tags": [
+        "WordPress",
+        "US client"
+      ],
+      "es": "Sitio web para una empresa del sector inmobiliario en Estados Unidos.",
+      "en": "Website for a real estate company in the United States."
+    },
+    {
+      "name": "CDI · Centro de Innovación",
+      "year": "2019",
+      "url": "http://centrodeinnovacion.com/",
+      "image": "https://alexmonroy.com/wp-content/uploads/2026/11/centrodeinnovacion.com_-1024x576.webp",
+      "tags": [
+        "WordPress"
+      ],
+      "es": "Renovación de la presencia web del centro, entregada en seis semanas.",
+      "en": "Refresh of the center's web presence, delivered in six weeks."
+    }
+  ]
+}

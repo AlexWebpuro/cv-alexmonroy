@@ -1,0 +1,45 @@
+name: Build y despliegue por FTP
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Instalar Chromium para generar los PDF
+        run: npx playwright install --with-deps chromium
+
+      - name: Construir sitio y PDF (ES/EN)
+        run: npm run build
+
+      - name: Guardar los PDF como artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: cv-pdf
+          path: dist/*.pdf
+
+      - name: Subir por FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          server-dir: ${{ secrets.FTP_SERVER_DIR || './' }}
+          local-dir: ./dist/

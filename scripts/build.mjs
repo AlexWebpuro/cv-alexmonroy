@@ -1,0 +1,228 @@
+// Genera el CV web (ES y EN) y los PDF compatibles con ATS a partir de content/cv.json.
+// Uso: npm run build   (salida en dist/)
+import { readFile, writeFile, mkdir, rm, copyFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+const dist = path.join(root, 'dist');
+const cv = JSON.parse(await readFile(path.join(root, 'content/cv.json'), 'utf8'));
+const pdfName = (lang) => `Alexander-Monroy-CV-${lang.toUpperCase()}.pdf`;
+
+const esc = (s = '') => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const slug = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const bare = (u) => u.replace(/^https?:\/\//, '').replace(/\/$/, '');
+
+await rm(dist, { recursive: true, force: true });
+await mkdir(path.join(dist, 'img'), { recursive: true });
+await mkdir(path.join(dist, 'en'), { recursive: true });
+
+// 1. Capturas de proyectos: se descargan desde alexmonroy.com. Si falla, se enlazan en remoto.
+for (const p of cv.projects) {
+  p.slug = slug(p.name);
+  p.src = '';
+  if (!p.image) continue;
+  const local = path.join(root, 'assets/img', `${p.slug}.webp`);
+  if (existsSync(local)) {
+    await copyFile(local, path.join(dist, 'img', `${p.slug}.webp`));
+    p.src = `/img/${p.slug}.webp`;
+    continue;
+  }
+  try {
+    const res = await fetch(p.image, { signal: AbortSignal.timeout(20000) });
+    if (!res.ok) throw new Error(res.status);
+    await writeFile(path.join(dist, 'img', `${p.slug}.webp`), Buffer.from(await res.arrayBuffer()));
+    p.src = `/img/${p.slug}.webp`;
+  } catch (e) {
+    console.warn(`  ! No se pudo descargar ${p.image} (${e.message}); se usa la URL remota.`);
+    p.src = p.image;
+  }
+}
+
+// 2. Página web
+function web(lang) {
+  const t = cv[lang], L = t.labels, c = cv.contact;
+  const url = lang === 'es' ? `${cv.site}/` : `${cv.site}/en/`;
+  const jobs = t.experience.map((j) => `
+      <article class="job">
+        <h3>${esc(j.role)}</h3>
+        <p class="meta">${esc(j.company)}${j.dates ? ` · ${esc(j.dates)}` : ''}${j.place ? ` · ${esc(j.place)}` : ''}</p>
+        <ul>${j.bullets.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>
+      </article>`).join('');
+  const skills = t.skills.map(([h, list], i) => `
+      <div class="card"><h3>${esc(h)}</h3><div class="tags">${list.map((s) => `<span class="tag${i === 2 ? ' alt' : ''}">${esc(s)}</span>`).join('')}</div></div>`).join('');
+  const projects = cv.projects.map((p) => `
+      <article class="card proj${p.featured ? ' feat' : ''}">
+        <a class="shot" href="${esc(p.url)}" aria-label="${esc(L.view)}: ${esc(p.name)}">
+          <span class="tb"><i></i><i></i><i></i><span class="mono">${esc(bare(p.url))}</span></span>
+          ${p.src
+            ? `<img src="${esc(p.src)}" alt="${esc(p.name)}" width="1024" height="576" loading="lazy" decoding="async">`
+            : `<span class="art mono" aria-hidden="true"><b>&lt;?php</b> register_block_type( 'am/leads' );<br>add_action( 'rest_api_init', 'am_routes' );<br>register_post_type( 'am_proyecto', $args );</span>`}
+        </a>
+        <div class="body">
+          <div class="top"><h3>${esc(p.name)}</h3>${p.year ? `<span class="yr">${esc(p.year)}</span>` : ''}</div>
+          <p>${esc(p[lang])}</p>
+          <div class="tags">${p.tags.map((s) => `<span class="tag">${esc(s)}</span>`).join('')}</div>
+        </div>
+      </article>`).join('');
+  const ld = {
+    '@context': 'https://schema.org', '@type': 'Person', name: cv.name, jobTitle: t.title, email: `mailto:${c.email}`,
+    telephone: c.phone, url, address: { '@type': 'PostalAddress', addressLocality: 'Bogotá', addressCountry: 'CO' },
+    sameAs: [c.linkedin, c.github, c.website], knowsLanguage: ['es', 'en'],
+    knowsAbout: t.skills.flatMap(([, l]) => l),
+  };
+  return `<!DOCTYPE html>
+<html lang="${lang}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(cv.name)} · ${esc(t.title)}</title>
+<meta name="description" content="${esc(t.summary.slice(0, 155))}">
+<link rel="canonical" href="${url}">
+<link rel="alternate" hreflang="es" href="${cv.site}/">
+<link rel="alternate" hreflang="en" href="${cv.site}/en/">
+<link rel="alternate" hreflang="x-default" href="${cv.site}/">
+<meta property="og:type" content="profile">
+<meta property="og:title" content="${esc(cv.name)} · ${esc(t.title)}">
+<meta property="og:description" content="${esc(t.subtitle)}">
+<meta property="og:url" content="${url}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
+</head>
+<body>
+<nav class="wrap bar" aria-label="CV">
+  <a class="logo" href="${lang === 'es' ? '/' : '/en/'}">Alex Monroy</a>
+  <div class="bar-r">
+    <a class="lang" href="${L.otherLangHref}" hreflang="${lang === 'es' ? 'en' : 'es'}">${esc(L.otherLang)}</a>
+    <a class="btn" href="/${pdfName(lang)}" download>${esc(L.download)}</a>
+  </div>
+</nav>
+
+<header class="wrap hero">
+  <div>
+    <h1>${esc(cv.name)}</h1>
+    <p class="role">${esc(t.title)}</p>
+    <p class="sub">${esc(t.subtitle)} · ${esc(t.location)}</p>
+    <p class="lead">${esc(t.summary)}</p>
+    <ul class="contact">
+      <li><a class="cta" href="mailto:${esc(c.email)}">${esc(c.email)}</a></li>
+      <li><a href="https://wa.me/${c.phone.replace(/\D/g, '')}">${esc(c.phone)}</a></li>
+      <li><a href="${esc(c.linkedin)}">LinkedIn</a></li>
+      <li><a href="${esc(c.github)}">GitHub</a></li>
+      <li><a href="${esc(c.portfolio)}">${lang === 'es' ? 'Portafolio' : 'Portfolio'}</a></li>
+    </ul>
+  </div>
+  <div class="win" aria-hidden="true">
+    <div class="tb"><i></i><i></i><i></i><span class="mono">cv.alexmonroy.com</span></div>
+    <div class="stats">${L.stats.map(([b, s]) => `<div class="stat"><b>${esc(b)}</b><small>${esc(s)}</small></div>`).join('')}</div>
+<pre class="code mono"><span class="k">stack </span> WordPress · WooCommerce · Shopify
+<span class="k">code  </span> PHP · JavaScript · React · Laravel
+<span class="k">extras</span> SEO · Core Web Vitals · n8n · Linux</pre>
+  </div>
+</header>
+
+<main>
+  <section class="band" aria-labelledby="exp">
+    <div class="wrap grid2">
+      <div>
+        <h2 id="exp">${esc(L.experience)}</h2>${jobs}
+      </div>
+      <aside class="side" aria-label="${esc(L.skills)}">
+        <h2 class="vh">${esc(L.skills)}</h2>${skills}
+        <div class="card"><h3>${esc(L.languages)}</h3>${t.languages.map(([a, b]) => `<p><b>${esc(a)}</b>: ${esc(b)}</p>`).join('')}</div>
+        <div class="card"><h3>${esc(L.education)}</h3>${t.education.map(([a, b]) => `<p><b>${esc(a)}</b>: ${esc(b)}</p>`).join('')}</div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="band tight" aria-labelledby="proj">
+    <div class="wrap">
+      <h2 id="proj">${esc(L.projects)}</h2>
+      <div class="projects">${projects}
+      </div>
+    </div>
+  </section>
+
+  <section class="band cta-band">
+    <div class="wrap cta-in">
+      <p>${lang === 'es' ? '¿Buscas un desarrollador WordPress para tu equipo?' : 'Looking for a WordPress developer for your team?'}</p>
+      <div class="bar-r">
+        <a class="btn light" href="mailto:${esc(c.email)}">${esc(c.email)}</a>
+        <a class="btn ghost" href="/${pdfName(lang)}" download>${esc(L.download)}</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap"><span>${esc(cv.name)} · ${esc(t.location)}</span><span>${esc(L.footer)}</span></div></footer>
+</body>
+</html>
+`;
+}
+
+// 3. Versión para PDF: una columna, texto plano, títulos estándar. Pensada para filtros ATS.
+function print(lang) {
+  const t = cv[lang], L = t.labels, c = cv.contact;
+  return `<!DOCTYPE html><html lang="${lang}"><head><meta charset="UTF-8"><title>${esc(cv.name)} - ${esc(t.title)}</title>
+<style>
+@page{size:A4;margin:16mm 17mm}
+body{font-family:Arial,"Liberation Sans",Helvetica,sans-serif;font-size:10.5pt;line-height:1.42;color:#111;margin:0}
+h1{font-size:20pt;margin:0}
+.title{font-size:12pt;font-weight:bold;margin:2px 0 4px}
+.contact{margin:0 0 4px}
+h2{font-size:11.5pt;text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid #111;padding-bottom:2px;margin:14px 0 6px}
+h3{font-size:10.5pt;margin:8px 0 0}
+p{margin:0 0 4px}ul{margin:2px 0 4px;padding-left:16px}li{margin:1px 0}
+.meta{color:#333}
+.proj{margin:0 0 5px;break-inside:avoid}.job{break-inside:avoid}
+a{color:#111;text-decoration:none}
+</style></head><body>
+<h1>${esc(cv.name)}</h1>
+<p class="title">${esc(t.title)}</p>
+<p class="contact">${esc(t.location)}</p>
+<p class="contact">${esc(c.email)} | ${esc(c.phone)} | ${bare(c.linkedin)} | ${bare(c.github)} | ${bare(cv.site)}</p>
+
+<h2>${esc(L.summary)}</h2>
+<p>${esc(t.summary)}</p>
+
+<h2>${esc(L.skills)}</h2>
+${t.skills.map(([h, l]) => `<p><b>${esc(h)}:</b> ${l.map(esc).join(', ')}</p>`).join('')}
+
+<h2>${esc(L.experience)}</h2>
+${t.experience.map((j) => `<div class="job"><h3>${esc(j.role)}</h3><p class="meta">${esc(j.company)}${j.place ? `, ${esc(j.place)}` : ''}${j.dates ? ` | ${esc(j.dates)}` : ''}</p><ul>${j.bullets.map((b) => `<li>${esc(b)}</li>`).join('')}</ul></div>`).join('')}
+
+<h2>${esc(L.projects)}</h2>
+${cv.projects.map((p) => `<p class="proj"><b>${esc(p.name)}</b>${p.year ? ` (${esc(p.year)})` : ''}: ${esc(p[lang])} ${esc(bare(p.url))}</p>`).join('')}
+
+<h2>${esc(L.education)}</h2>
+${t.education.map(([a, b]) => `<p><b>${esc(a)}</b>: ${esc(b)}</p>`).join('')}
+
+<h2>${esc(L.languages)}</h2>
+<p>${t.languages.map(([a, b]) => `${esc(a)}: ${esc(b)}`).join(' | ')}</p>
+</body></html>`;
+}
+
+await writeFile(path.join(dist, 'index.html'), web('es'));
+await writeFile(path.join(dist, 'en/index.html'), web('en'));
+await copyFile(path.join(root, 'src/styles.css'), path.join(dist, 'styles.css'));
+await writeFile(path.join(dist, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${cv.site}/sitemap.xml\n`);
+await writeFile(path.join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${cv.site}/</loc></url><url><loc>${cv.site}/en/</loc></url></urlset>\n`);
+
+// 4. PDF con Chromium (Playwright)
+const { chromium } = await import('playwright');
+const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
+const page = await browser.newPage();
+for (const lang of ['es', 'en']) {
+  const tmp = path.join(dist, `_print-${lang}.html`);
+  await writeFile(tmp, print(lang));
+  await page.goto(pathToFileURL(tmp).href);
+  await page.pdf({ path: path.join(dist, pdfName(lang)), format: 'A4', printBackground: false, preferCSSPageSize: true, tagged: true, outline: true });
+  await rm(tmp);
+  console.log(`  ✓ ${pdfName(lang)}`);
+}
+await browser.close();
+console.log('Listo: dist/');

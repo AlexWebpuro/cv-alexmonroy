@@ -1,36 +1,49 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# CV online · Alexander Monroy
 
-## Getting Started
+CV bilingüe (español e inglés) de Alexander Monroy, desarrollador WordPress y E-commerce.
+Se publica en **https://cv.alexmonroy.com** y cada versión queda guardada en el historial de este repo.
 
-First, run the development server:
+## Cómo actualizar el CV
+
+1. Edita **`content/cv.json`**: textos en español (`es`), inglés (`en`) y proyectos (`projects`).
+2. Haz commit y push a `main`.
+3. GitHub Actions construye el sitio, genera los PDF y sube todo por FTP.
+
+## Qué se genera (`dist/`)
+
+| Archivo | Qué es |
+|---|---|
+| `index.html` | CV web en español |
+| `en/index.html` | CV web en inglés |
+| `Alexander-Monroy-CV-ES.pdf` / `-EN.pdf` | PDF para descargar |
+| `img/` | Capturas de los proyectos, descargadas desde alexmonroy.com en cada build |
+
+### Por qué el PDF es distinto de la web
+
+Los filtros automáticos de los reclutadores (ATS) leen mejor un documento sencillo. Por eso el PDF:
+
+- es texto real (se puede seleccionar y copiar), sin imágenes ni íconos;
+- usa una sola columna, sin tablas, y deja el contacto en el cuerpo, no en el encabezado;
+- usa títulos estándar: *Experiencia profesional / Work Experience*, *Habilidades técnicas / Technical Skills*, *Educación / Education*;
+- repite las palabras clave de las ofertas de trabajo: WordPress, WooCommerce, Shopify, PHP, etc.
+
+La web, en cambio, es la versión visual con capturas para los humanos.
+
+## Trabajar en local
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npx playwright install chromium
+npm run build
+npm run preview   # abre dist/ en http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Para usar imágenes propias en vez de descargarlas, guárdalas como `assets/img/<slug-del-proyecto>.webp`
+(por ejemplo `assets/img/wuuff-puppy.webp`).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Despliegue
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+`.github/workflows/deploy.yml` usa estos secrets del repo:
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+- `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`
+- `FTP_SERVER_DIR` (opcional): carpeta destino en el servidor; termina en `/`. Por defecto es `./`.
