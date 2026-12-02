@@ -53,7 +53,8 @@
       "ctaTitle": "¿Buscas un desarrollador WordPress para tu equipo?",
       "ctaText": "Agenda una entrevista por WhatsApp o correo, o sigue explorando mis casos en alexmonroy.com.",
       "video": "Preséntate en 90 segundos",
-      "videoText": "Mi experiencia, cómo trabajo y qué busco, contado por mí."
+      "videoText": "Mi experiencia, cómo trabajo y qué busco, contado por mí.",
+      "ogBadge": "Disponible para trabajo remoto"
     },
     "experience": [
       {
@@ -150,7 +151,8 @@
         "Platzi",
         "Formación continua en desarrollo web"
       ]
-    ]
+    ],
+    "shareDescription": "Desarrollador WordPress y E-commerce desde 2019: temas y plugins a medida, WooCommerce y Shopify para empresas de Colombia y EE. UU. Disponible para trabajo remoto."
   },
   "en": {
     "lang": "en",
@@ -196,7 +198,8 @@
       "ctaTitle": "Looking for a WordPress developer for your team?",
       "ctaText": "Book an interview over WhatsApp or email, or keep exploring my case studies at alexmonroy.com.",
       "video": "Meet me in 90 seconds",
-      "videoText": "My experience, how I work and what I'm looking for, in my own words."
+      "videoText": "My experience, how I work and what I'm looking for, in my own words.",
+      "ogBadge": "Open to remote work"
     },
     "experience": [
       {
@@ -293,7 +296,8 @@
         "Platzi",
         "Ongoing web development training"
       ]
-    ]
+    ],
+    "shareDescription": "WordPress & E-commerce Developer since 2019: custom themes and plugins, WooCommerce and Shopify for companies in Colombia and the US. Open to remote work."
   },
   "projects": [
     {

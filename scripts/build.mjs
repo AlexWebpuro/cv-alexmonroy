@@ -117,15 +117,30 @@ function web(lang) {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(cv.name)} · ${esc(t.title)}</title>
-<meta name="description" content="${esc(t.summary.slice(0, 155))}">
+<meta name="description" content="${esc(t.shareDescription)}">
 <link rel="canonical" href="${url}">
 <link rel="alternate" hreflang="es" href="${cv.site}/">
 <link rel="alternate" hreflang="en" href="${cv.site}/en/">
 <link rel="alternate" hreflang="x-default" href="${cv.site}/">
 <meta property="og:type" content="profile">
+<meta property="og:site_name" content="${esc(cv.name)}">
+<meta property="og:locale" content="${lang === 'es' ? 'es_CO' : 'en_US'}">
+<meta property="og:locale:alternate" content="${lang === 'es' ? 'en_US' : 'es_CO'}">
 <meta property="og:title" content="${esc(cv.name)} · ${esc(t.title)}">
-<meta property="og:description" content="${esc(t.subtitle)}">
+<meta property="og:description" content="${esc(t.shareDescription)}">
 <meta property="og:url" content="${url}">
+<meta property="og:image" content="${cv.site}/og-${lang}.png">
+<meta property="og:image:secure_url" content="${cv.site}/og-${lang}.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta property="og:image:alt" content="${esc(cv.name)}, ${esc(t.title)}">
+<meta property="profile:first_name" content="Alexander">
+<meta property="profile:last_name" content="Monroy">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(cv.name)} · ${esc(t.title)}">
+<meta name="twitter:description" content="${esc(t.shareDescription)}">
+<meta name="twitter:image" content="${cv.site}/og-${lang}.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -258,6 +273,42 @@ await copyFile(path.join(root, 'src/styles.css'), path.join(dist, 'styles.css'))
 await writeFile(path.join(dist, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${cv.site}/sitemap.xml\n`);
 await writeFile(path.join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${cv.site}/</loc></url><url><loc>${cv.site}/en/</loc></url></urlset>\n`);
 
+// Imagen para compartir (LinkedIn y otras redes): 1200×627
+function og(lang) {
+  const t = cv[lang], L = t.labels;
+  const shot = cv.projects.find((p) => p.src && p.src.startsWith('/img/'));
+  const img = shot ? pathToFileURL(path.join(dist, shot.src)).href : '';
+  const tags = ['WordPress', 'WooCommerce', 'Shopify', 'PHP', 'JavaScript'];
+  return `<!DOCTYPE html><html><head><meta charset="UTF-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{width:1200px;height:627px;overflow:hidden;font-family:Inter,"Liberation Sans",Arial,sans-serif;background:#1e1b4b;color:#fff;position:relative}
+.glow{position:absolute;inset:0;background:radial-gradient(700px 500px at 85% 20%,#4338ca 0,transparent 70%),radial-gradient(500px 400px at 0% 110%,#312e81 0,transparent 70%)}
+.l{position:absolute;left:72px;top:64px;bottom:64px;width:${img ? 560 : 1000}px;display:flex;flex-direction:column}
+.badge{align-self:flex-start;display:flex;align-items:center;gap:10px;padding:8px 16px;border-radius:999px;background:rgb(255 255 255 / .1);font-size:20px;font-weight:600;color:#c7d2fe}
+.badge i{width:10px;height:10px;border-radius:50%;background:#4ade80}
+h1{margin-top:36px;font-size:64px;line-height:1.02;letter-spacing:-.04em;font-weight:800}
+.role{margin-top:18px;font-size:30px;line-height:1.2;font-weight:600;color:#a5b4fc}
+.tags{margin-top:auto;display:flex;flex-wrap:wrap;gap:10px}
+.tags span{padding:8px 14px;border-radius:9px;background:rgb(255 255 255 / .12);font-size:20px;font-weight:600}
+.url{margin-top:22px;font:500 22px "JetBrains Mono",monospace;color:#c7d2fe}
+.win{position:absolute;right:-40px;top:96px;width:560px;border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 40px 80px -20px rgb(0 0 0 / .6);transform:rotate(-3deg)}
+.tb{height:40px;display:flex;align-items:center;gap:8px;padding:0 16px;background:#eef0ff}
+.tb i{width:12px;height:12px;border-radius:50%;background:#c7d2fe}
+.win img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;object-position:top}
+</style></head><body><div class="glow"></div>
+<div class="l">
+  <p class="badge"><i></i>${esc(L.ogBadge)}</p>
+  <h1>${esc(cv.name)}</h1>
+  <p class="role">${esc(t.title).replace(/(\S+-\S+)/g, '<span style="white-space:nowrap">$1</span>')}</p>
+  <div class="tags">${tags.map((x) => `<span>${x}</span>`).join('')}</div>
+  <p class="url">${bare(cv.site)}${lang === 'en' ? '/en' : ''}</p>
+</div>
+${img ? `<div class="win"><div class="tb"><i></i><i></i><i></i></div><img src="${img}"></div>` : ''}
+</body></html>`;
+}
+
 // 4. PDF con Chromium (Playwright)
 const { chromium } = await import('playwright');
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
@@ -269,6 +320,16 @@ for (const lang of ['es', 'en']) {
   await page.pdf({ path: path.join(dist, pdfName(lang)), format: 'A4', printBackground: false, preferCSSPageSize: true, tagged: true, outline: true });
   await rm(tmp);
   console.log(`  ✓ ${pdfName(lang)}`);
+}
+const shotPage = await browser.newPage({ viewport: { width: 1200, height: 627 } });
+for (const lang of ['es', 'en']) {
+  const tmp = path.join(dist, `_og-${lang}.html`);
+  await writeFile(tmp, og(lang));
+  await shotPage.goto(pathToFileURL(tmp).href, { waitUntil: 'networkidle' }).catch(() => {});
+  await shotPage.evaluate(() => document.fonts.ready);
+  await shotPage.screenshot({ path: path.join(dist, `og-${lang}.png`) });
+  await rm(tmp);
+  console.log(`  ✓ og-${lang}.png`);
 }
 await browser.close();
 console.log('Listo: dist/');
